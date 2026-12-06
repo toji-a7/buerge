@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from . import audit, demo, portal, reports, security, site, verification
+from . import audit, demo, portal, reports, security, site, stats, verification
 from .config import STATIC, settings
 from .db import Base, SessionLocal, engine, get_db
 from .jws import SCHEMES
@@ -31,16 +31,22 @@ async def lifespan(app: FastAPI):
     # only have to check what's new.
     with SessionLocal() as db:
         audit.chain_status(db)
-    task = None
+    stats.load()
+    tasks = [asyncio.create_task(stats.flush_every_minute())]
     if settings.demo_mode:
         demo.seed_if_empty()
         if settings.demo_reset_utc:
-            task = asyncio.create_task(demo.reset_daily())
+            tasks.append(asyncio.create_task(demo.reset_daily()))
     yield
-    if task:
+    for task in tasks:
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await task
+    # What was counted since the last minute.
+    try:
+        stats.flush()
+    except Exception:
+        stats.log.exception("Writing the visitor counts on shutdown failed")
 
 
 # Our own /docs page (app/site.py) instead of FastAPI's, which loads Swagger UI
@@ -56,7 +62,7 @@ if settings.cors_origins:
         allow_headers=["Content-Type", "Authorization", "Buerge-Seal", "Buerge-Proof"],
     )
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-for module in (site, portal, verification, reports, demo):
+for module in (site, portal, verification, reports, demo, stats):
     app.include_router(module.router)
 
 

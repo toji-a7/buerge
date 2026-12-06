@@ -359,6 +359,15 @@ td .sub { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2p
 .steps h3 { margin: 6px 0 4px; }
 .steps p { color: var(--muted); font-size: 13.5px; margin: 0; }
 
+/* Stats page */
+
+.summary.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats th.n, .stats td.n { text-align: right; }
+.stats td.bar-cell { width: 30%; padding-left: 0; }
+.bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2);
+  overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+
 .anatomy { margin-top: 12px; }
 .anatomy .seal-full { border-top: 0; max-height: none; font-size: 12.5px; }
 
@@ -372,7 +381,7 @@ td .sub { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2p
   .steps { grid-template-columns: 1fr; }
   .steps li { border-right: 0; border-bottom: 1px solid var(--line); }
   .steps li:last-child { border-bottom: 0; }
-  .summary { grid-template-columns: 1fr; }
+  .summary, .summary.four { grid-template-columns: 1fr; }
   .summary > div { border-right: 0; border-bottom: 1px solid var(--line); }
   .summary > div:last-child { border-bottom: 0; }
   .seal-parts { grid-template-columns: 1fr; }
@@ -381,6 +390,7 @@ td .sub { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2p
   .seal-bar { flex-wrap: wrap; }
   .seal-preview { flex-basis: 100%; }
   .table-wrap table { min-width: 600px; }
+  .table-wrap table.fit { min-width: 0; }
   .checks .detail { grid-column: 2; text-align: left; }
 }
 

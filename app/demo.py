@@ -23,6 +23,7 @@ log = logging.getLogger("uvicorn.error")
 router = APIRouter(prefix="/api/v1", tags=["demo"])
 
 EXAMPLE_HUMAN = uuid.UUID("00000000-0000-4000-8000-00000000e001")
+# What a reset empties. Not daily_count: the visitor counts outlive the demo data.
 TABLES = "report, seal, human, reporter, audit_log, demo_example"
 
 

@@ -105,8 +105,8 @@ The reset runs every day at `DEMO_RESET_UTC` (default `03:00`). To run one now:
 docker compose exec api python -m app.demo
 ```
 
-It empties every table, including the audit log, and seeds one example human with a pledge and one
-example seal. The "Load an example seal" button on the verifier page hands out that seal.
+It empties every table, the audit log included, but not `daily_count` with the visitor counts. Then
+it seeds one example human with a pledge and one example seal. The "Load an example seal" button on the verifier page hands out that seal.
 
 ## What protects it
 
@@ -154,6 +154,31 @@ and the challenge window for reports is 5 minutes.
 - The verifier page polls only while its tab is visible, every 12 seconds, and the audit chain
   state it shows is checked incrementally. The full check from the first entry is a separate call
   with its own limit.
+
+## What the demo counts
+
+`/stats` shows, per UTC day for the last 14 days, how often each page was loaded, which sites
+visitors came from and how many accounts, seals and reports were created. `GET /api/v1/stats` returns
+the same as JSON. The code is in `app/stats.py`.
+
+- Only views of `/`, `/portal`, `/verifier` and `/docs` count: GET requests answered with 200.
+  Static files and API calls don't.
+- Of a `Referer` from another site only the host is kept, without `www.`, path or query. IP
+  addresses, `localhost` and other names without a dot count as "other", and so does every host
+  past the first 50 of a day. The demo's own pages send no `Referer` (`Referrer-Policy:
+  no-referrer`), so moving around the demo doesn't show up there.
+- Requests whose User-Agent looks like a crawler, a link preview or a script, or that have none,
+  are counted as one number, "bots", and not as views.
+- No IP address, cookie or User-Agent is stored. That's also why there is no number of unique
+  visitors: telling one person who comes back from several people takes an identifier, and there
+  isn't one.
+
+The counts sit in memory and are added to the table `daily_count` once a minute and on shutdown.
+A rush of visitors doesn't mean a database write per request, and a crash loses at most a minute.
+The daily reset doesn't touch that table.
+
+Anyone can put a host on the list by sending requests with a made-up `Referer`. The page shows hosts
+as plain text, not as links, and names at most 50 a day.
 
 ## Load test
 

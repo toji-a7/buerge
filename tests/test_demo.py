@@ -7,7 +7,7 @@ from helpers import API
 
 
 def test_pages_send_security_headers(client):
-    for path in ["/", "/portal", "/verifier", "/docs", f"{API}/config"]:
+    for path in ["/", "/portal", "/verifier", "/docs", "/stats", f"{API}/config"]:
         r = client.get(path)
         assert r.status_code == 200
         assert "script-src 'self'" in r.headers["content-security-policy"]
@@ -17,13 +17,13 @@ def test_pages_send_security_headers(client):
 
 
 def test_pages_have_no_inline_script(client):
-    for path in ["/", "/portal", "/verifier", "/docs"]:
+    for path in ["/", "/portal", "/verifier", "/docs", "/stats"]:
         html = client.get(path).text
         assert "<script>" not in html and "onclick" not in html and "style=" not in html
 
 
 def test_pages_have_link_previews(client):
-    for path in ["/", "/portal", "/verifier"]:
+    for path in ["/", "/portal", "/verifier", "/stats"]:
         html = client.get(path).text
         assert f'<meta property="og:url" content="http://testserver{path}">' in html
         assert ('<meta property="og:image" '

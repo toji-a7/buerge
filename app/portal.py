@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import audit, auth, limits, statuslist
+from . import audit, auth, limits, stats, statuslist
 from .config import settings
 from .db import get_db
 from .disputes import money, pledge_frozen, report_out, settle_due
@@ -82,6 +82,7 @@ def create_human(request: Request, db: Session = Depends(get_db)):
     db.flush()
     audit.append(db, "human_created", human=str(h.id))
     db.commit()
+    stats.event("accounts")
     return {**_human_out(db, h), "key": key}
 
 
@@ -146,6 +147,7 @@ def issue_seal_for_agent(
     )
     token = issue_seal(s.id, agent, valid_until, s.status_index, jkt)
     db.commit()
+    stats.event("seals")
     statuslist.invalidate()
     return {
         "seal_id": str(s.id),

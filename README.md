@@ -134,6 +134,10 @@ deciding fairly when a report is legitimate. See [ROADMAP.md](ROADMAP.md).
 **Public demo: [buerge.app](https://buerge.app)** (public demo - data resets daily - play money -
 do not enter anything real)
 
+The demo counts page views, the sites visitors came from (host name only) and new accounts, seals
+and reports per day, shown on [buerge.app/stats](https://buerge.app/stats); it stores no IP
+addresses, cookies or user agents, so it can't tell how many different people visited.
+
 To run it yourself you need Docker with Docker Compose.
 
 ```bash

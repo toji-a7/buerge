@@ -23,7 +23,7 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
-from app import audit, limits, reports, statuslist  # noqa: E402
+from app import audit, limits, reports, stats, statuslist  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.db import Base, engine  # noqa: E402
 from app.demo import TABLES  # noqa: E402
@@ -43,7 +43,9 @@ def client():
     with TestClient(app) as c:
         with engine.begin() as conn:
             conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+            conn.execute(text("TRUNCATE daily_count"))
         limits.clear()
+        stats.clear()
         statuslist.invalidate()
         audit.forget()
         reports.forget_full_check()

@@ -1,9 +1,10 @@
 """Everything outside /api/v1: the pages and the public key list."""
 import html
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
+from . import stats
 from .config import STATIC, settings
 from .keys import jwks
 
@@ -20,25 +21,36 @@ def page(name: str) -> HTMLResponse:
     return HTMLResponse(text.replace("{{public_url}}", html.escape(settings.public_url)))
 
 
+def counted(request: Request, response):
+    """Count the view (stats.py) once the page is ready to go out."""
+    stats.page_view(request)
+    return response
+
+
 @router.get("/", include_in_schema=False)
-def home_page():
-    return page("index.html")
+def home_page(request: Request):
+    return counted(request, page("index.html"))
 
 
 @router.get("/portal", include_in_schema=False)
-def portal_page():
-    return page("portal.html")
+def portal_page(request: Request):
+    return counted(request, page("portal.html"))
 
 
 @router.get("/verifier", include_in_schema=False)
-def verifier_page():
-    return page("verifier.html")
+def verifier_page(request: Request):
+    return counted(request, page("verifier.html"))
 
 
 @router.get("/docs", include_in_schema=False)
-def api_docs():
+def api_docs(request: Request):
     """Swagger UI, served from /static like everything else (see docs.html)."""
-    return FileResponse(STATIC / "docs.html")
+    return counted(request, FileResponse(STATIC / "docs.html"))
+
+
+@router.get("/stats", include_in_schema=False)
+def stats_page():
+    return page("stats.html")
 
 
 @router.get("/.well-known/buerge-keys.json", tags=["verification"])

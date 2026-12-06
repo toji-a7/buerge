@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats – Bürge</title>
+<link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="How the Bürge demo is used: page views, where visitors came from, new accounts, seals and reports per day. No IP addresses, cookies or user agents stored.">
+<!-- Link previews. The server fills in the absolute address from PUBLIC_URL (app/site.py). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bürge">
+<meta property="og:title" content="Stats – Bürge">
+<meta property="og:description" content="How the Bürge demo is used, counted without knowing who visited.">
+<meta property="og:url" content="{{public_url}}/stats">
+<meta property="og:image" content="{{public_url}}/static/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Bürge: a person vouches for their AI agent, and a website can check that.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>bürge</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/portal">Portal</a>
+      <a href="/verifier">Verifier</a>
+      <a href="/docs">API</a>
+      <a href="https://github.com/toji-a7/buerge" data-repo>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap stats">
+  <h1>Stats</h1>
+  <p class="lead">How the demo is used, per day, for the last 14 days. Days are UTC. Counted
+    without knowing who visited: see the end of this page.</p>
+  <p id="error" class="error" role="alert"></p>
+
+  <div class="card summary four">
+    <div><div class="label">Page views</div><div id="sumViews" class="big">–</div></div>
+    <div><div class="label">New accounts</div><div id="sumAccounts" class="big">–</div></div>
+    <div><div class="label">Seals issued</div><div id="sumSeals" class="big">–</div></div>
+    <div><div class="label">Reports</div><div id="sumReports" class="big">–</div></div>
+  </div>
+
+  <h2>Page views</h2>
+  <p class="note">Each time one of the four pages was loaded. Requests from crawlers, link previews
+    and scripts are left out and counted on their own under "Bots".</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Day</th><th class="n">/</th><th class="n">/portal</th><th class="n">/verifier</th>
+        <th class="n">/docs</th><th class="n">Total</th><th></th><th class="n">Bots</th></tr></thead>
+      <tbody id="views"></tbody>
+    </table>
+  </div>
+
+  <h2>Where visitors came from</h2>
+  <p class="note">The site that linked here, as far as the browser says (the <code>Referer</code>
+    header), reduced to its host name. Only the first 50 sites of a day are listed by name, the rest
+    are "other". Typed-in addresses, bookmarks and many apps send no <code>Referer</code> and don't
+    show up here.</p>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th>Site</th><th class="n">Views</th><th></th></tr></thead>
+      <tbody id="referrers"></tbody>
+    </table>
+  </div>
+
+  <h2>Activity</h2>
+  <p class="note">New accounts (humans and reporters), seals and reports per day. The daily demo
+    reset deletes the data behind them, not these numbers.</p>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th>Day</th><th class="n">New accounts</th><th class="n">Seals</th>
+        <th class="n">Reports</th></tr></thead>
+      <tbody id="activity"></tbody>
+    </table>
+  </div>
+
+  <h2>What isn't counted</h2>
+  <p class="note">Nothing that could identify a visitor is stored: no IP address, no cookie, no
+    user agent. The user agent is only looked at to sort out bots. Without an identifier of some
+    kind there is no way to tell one person who came back three times from three people, so there
+    is no count of unique visitors. And since bots are recognised by their user agent alone, a bot
+    posing as a browser counts as a visitor.</p>
+  <p class="note">Counts are written to the database once a minute. The same numbers as JSON:
+    <a href="/api/v1/stats"><code>GET /api/v1/stats</code></a>.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Bürge is a prototype. Play money, no real identity check.</span>
+    <span><a href="/stats">Stats</a> · <a href="https://github.com/toji-a7/buerge" data-repo>Source on GitHub</a> · Apache-2.0</span>
+  </div>
+</footer>
+
+<script src="/static/common.js"></script>
+<script src="/static/stats.js"></script>
+</body>
+</html>

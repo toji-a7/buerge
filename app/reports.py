@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import audit, auth, disputes, limits
+from . import audit, auth, disputes, limits, stats
 from .config import settings
 from .db import get_db
 from .disputes import money, report_out, settle_due
@@ -62,6 +62,7 @@ def create_reporter(body: ReporterIn, request: Request, db: Session = Depends(ge
     db.flush()
     audit.append(db, "reporter_created", reporter=str(r.id), balance=money(r.balance))
     db.commit()
+    stats.event("accounts")
     return {**_reporter_out(r), "key": key}
 
 
@@ -94,6 +95,7 @@ def report_abuse(
         if seal is None:
             raise HTTPException(404, "Unknown seal")
     report = disputes.file_report(db, seal, reporter, body.reason.strip())
+    stats.event("reports")
     return report_out(report)
 
 

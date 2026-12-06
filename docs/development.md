@@ -15,6 +15,8 @@ docker compose up --build
 - http://localhost:8010/verifier: verifier page, reports, audit log
 - http://localhost:8010/health: database status, number of humans and seals
 - http://localhost:8010/docs: Swagger UI for the API (served by the app, no CDN)
+- http://localhost:8010/stats: page views and activity per day, counted without identifying anyone
+  ([demo-deploy.md](demo-deploy.md#what-the-demo-counts))
 
 ## Settings
 
@@ -61,7 +63,8 @@ format already allows old keys marked `verify-only`.
 
 - `app/main.py`: the FastAPI app and startup
 - `app/config.py`: settings from the environment
-- `app/models.py`: tables `human`, `seal`, `reporter`, `report`, `audit_log`, `demo_example`
+- `app/models.py`: tables `human`, `seal`, `reporter`, `report`, `audit_log`, `demo_example`,
+  `daily_count`
 - `app/keys.py`: the signing keys and the public key list
 - `app/jws.py`: the signed envelope that seals and status lists share
 - `app/seal.py`: issuing and checking seals
@@ -75,6 +78,7 @@ format already allows old keys marked `verify-only`.
 - `app/audit.py`: the hash-chained, append-only log
 - `app/store.py`: rate-limit windows, counters, feed and replay cache (in memory today)
 - `app/limits.py`, `app/security.py`, `app/demo.py`: rate limits, headers, demo mode
+- `app/stats.py`: the visitor counts behind `/stats`
 - `app/site.py`: the pages and the key list
 - `app/static/`: HTML, CSS, JavaScript and fonts, no build step
 - `agent_simulator.py`: plays the AI agent
@@ -154,7 +158,7 @@ Reports: `POST /reporters {"name"}` (returns a key), `GET /reporters/{id}`,
 Audit log: `GET /audit` (latest entries and the chain state, checked incrementally),
 `GET /audit/verify` (the whole chain from the start; rate limited in the demo).
 
-Other: `GET /config`, `GET /demo/example-seal`.
+Other: `GET /config`, `GET /demo/example-seal`, `GET /stats` (daily counts for the last 14 days).
 
 ## Human portal
 
