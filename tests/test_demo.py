@@ -1,3 +1,5 @@
+import struct
+
 from app import demo
 from app.seal import decode_seal
 
@@ -18,6 +20,20 @@ def test_pages_have_no_inline_script(client):
     for path in ["/", "/portal", "/verifier", "/docs"]:
         html = client.get(path).text
         assert "<script>" not in html and "onclick" not in html and "style=" not in html
+
+
+def test_pages_have_link_previews(client):
+    for path in ["/", "/portal", "/verifier"]:
+        html = client.get(path).text
+        assert f'<meta property="og:url" content="http://testserver{path}">' in html
+        assert ('<meta property="og:image" '
+                'content="http://testserver/static/social-preview.png">') in html
+        assert '<meta property="og:title"' in html and '<meta property="og:description"' in html
+        assert '<meta name="twitter:card" content="summary_large_image">' in html
+        assert "{{" not in html
+    image = client.get("/static/social-preview.png")
+    assert image.status_code == 200 and image.headers["content-type"] == "image/png"
+    assert struct.unpack(">II", image.content[16:24]) == (1280, 640)
 
 
 def test_docs_load_nothing_from_elsewhere(client):

@@ -1,26 +1,38 @@
 """Everything outside /api/v1: the pages and the public key list."""
-from fastapi import APIRouter
-from fastapi.responses import FileResponse, JSONResponse
+import html
 
-from .config import STATIC
+from fastapi import APIRouter
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+
+from .config import STATIC, settings
 from .keys import jwks
 
 router = APIRouter()
 
 
+def page(name: str) -> HTMLResponse:
+    """A page from /static with {{public_url}} filled in.
+
+    Link previews need absolute addresses (og:url, og:image), and those come
+    from PUBLIC_URL rather than being written into the HTML.
+    """
+    text = (STATIC / name).read_text(encoding="utf-8")
+    return HTMLResponse(text.replace("{{public_url}}", html.escape(settings.public_url)))
+
+
 @router.get("/", include_in_schema=False)
 def home_page():
-    return FileResponse(STATIC / "index.html")
+    return page("index.html")
 
 
 @router.get("/portal", include_in_schema=False)
 def portal_page():
-    return FileResponse(STATIC / "portal.html")
+    return page("portal.html")
 
 
 @router.get("/verifier", include_in_schema=False)
 def verifier_page():
-    return FileResponse(STATIC / "verifier.html")
+    return page("verifier.html")
 
 
 @router.get("/docs", include_in_schema=False)
