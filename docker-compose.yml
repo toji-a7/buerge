@@ -1,0 +1,55 @@
+# Two containers: api (FastAPI) and db (PostgreSQL).
+# Settings come from .env in this folder (template: .env.example).
+# For the public demo, add docker-compose.demo.yml on top (docs/demo-deploy.md).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: buerge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing - copy .env.example to .env and fill it in}
+      POSTGRES_DB: buerge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # No published port: only the API talks to the DB.
+    # For psql: docker compose exec db psql -U buerge
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buerge"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    image: buerge-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://buerge:${POSTGRES_PASSWORD}@db:5432/buerge
+      # The address people reach the app under. It goes into every seal.
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8010}
+      SEAL_SCHEME: ${SEAL_SCHEME:-hybrid}
+      # Creates the signing keys on first start. For production, set it to
+      # false and mount the keys instead of the volume (app/keys.py).
+      SEAL_KEYS_AUTOGENERATE: ${SEAL_KEYS_AUTOGENERATE:-true}
+      CHALLENGE_WINDOW_MINUTES: ${CHALLENGE_WINDOW_MINUTES:-}
+      # For agent_simulator.py inside the container (the API listens on 8000 there).
+      BUERGE_URL: http://localhost:8000
+    volumes:
+      # The signing keys. Losing them invalidates every seal issued so far.
+      - sealkeys:/srv/keys
+    ports:
+      - "${BUERGE_PORT:-8010}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  sealkeys:

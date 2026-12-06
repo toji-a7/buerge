@@ -1,0 +1,37 @@
+# Caddy in front of the public demo. TLS from Let's Encrypt, security headers,
+# a small request body limit. No access log: Caddy only logs requests when a
+# site has a `log` directive, and this one doesn't.
+{
+	# Port 80 stays closed, so there is nothing to redirect from, and the
+	# certificate has to come via TLS-ALPN-01 on 443.
+	auto_https disable_redirects
+	cert_issuer acme {
+		disable_http_challenge
+	}
+	# No HTTP/3: it would need UDP 443, which stays closed, and Caddy would
+	# still announce it to every browser.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$BUERGE_DOMAIN} {
+	encode zstd gzip
+
+	# The biggest legitimate body is a seal of about 5 KB inside some JSON.
+	request_body {
+		max_size 64KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+		# Only a default: the app sets the same policy itself.
+		?Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	}
+
+	reverse_proxy api:8000
+}

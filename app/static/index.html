@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bürge – a person vouches for their AI agent</title>
+<meta name="description" content="A person vouches for their AI agent with a pledge. Websites check the agent's seal and can report abuse.">
+<link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-current="page"><span class="mark" aria-hidden="true"></span>bürge</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/portal">Portal</a>
+      <a href="/verifier">Verifier</a>
+      <a href="/docs">API</a>
+      <a href="https://github.com/toji-a7/buerge" data-repo>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>A person vouches for their AI agent, and a website can check that.</h1>
+    <p class="lead">Bürge gives an agent a signed seal backed by its human's pledge. Sites check
+      the seal before they let the agent act, and report it if it misbehaves. A report freezes
+      the pledge, and an upheld one forfeits it.</p>
+    <div class="buttons">
+      <a class="btn btn-primary" href="/portal">Get a seal
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      <a class="btn" href="/verifier">Check a seal</a>
+    </div>
+  </section>
+
+  <ol class="steps">
+    <li>
+      <span class="step-no">01</span>
+      <h3>Vouch</h3>
+      <p>A person opens an account and deposits a pledge.</p>
+    </li>
+    <li>
+      <span class="step-no">02</span>
+      <h3>Seal</h3>
+      <p>They issue a signed seal for their agent, bound to the agent's key if it has one.</p>
+    </li>
+    <li>
+      <span class="step-no">03</span>
+      <h3>Check</h3>
+      <p>A website verifies the signatures and the status list, on its own if it likes.</p>
+    </li>
+    <li>
+      <span class="step-no">04</span>
+      <h3>Report</h3>
+      <p>Abuse gets reported. The pledge is frozen, and forfeited if the report holds.</p>
+    </li>
+  </ol>
+
+  <h2>What a seal looks like</h2>
+  <p class="note">A JWS-style token with two signatures over the same header and payload: Ed25519,
+    and ML-DSA-65 against quantum computers. Both have to verify. Shortened here; a real one is
+    about 5 KB.</p>
+  <div class="seal anatomy">
+    <pre class="seal-full"><span class="p-header">eyJhbGciOiJFZERTQSIsInBxIjoiTUwtRFNBLTY1Iiwi…</span><span class="dot">.</span><span class="p-payload">eyJpc3MiOiJodHRwczovL2J1ZXJnZS5leGFtcGxlIiwi…</span><span class="dot">.</span><span class="p-ed">wlpxG-Ja0TvFVcGuG222A3Ad0ctDDb…</span><span class="dot">.</span><span class="p-pq">YFQ_YVJdCdu81nwOWXv3nlrny4RDIQ7YPSj66rh-V9by…</span></pre>
+    <div class="seal-legend">
+      <span class="p-header"><i></i>header <span class="mono muted">algorithms, key ID</span></span>
+      <span class="p-payload"><i></i>payload <span class="mono muted">agent, expiry, status index</span></span>
+      <span class="p-ed"><i></i>Ed25519 <span class="mono muted">64 B</span></span>
+      <span class="p-pq"><i></i>ML-DSA-65 <span class="mono muted">3,309 B</span></span>
+    </div>
+  </div>
+
+  <h2>Try it</h2>
+  <p class="note">Everything here is play money and nothing is checked about you. The
+    <a href="/portal">portal</a> issues seals, the <a href="/verifier">verifier</a> checks and
+    reports them, and <code>agent_simulator.py</code> in the repository plays the agent. The
+    public keys are at <a class="mono" href="/.well-known/buerge-keys.json">/.well-known/buerge-keys.json</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Bürge is a prototype. Play money, no real identity check.</span>
+    <span><a href="https://github.com/toji-a7/buerge" data-repo>Source on GitHub</a> · Apache-2.0</span>
+  </div>
+</footer>
+
+<script src="/static/common.js"></script>
+<script src="/static/home.js"></script>
+</body>
+</html>

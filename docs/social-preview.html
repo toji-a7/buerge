@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bürge social preview</title>
+<!-- Source of docs/social-preview.png (1280x640). Render with a headless browser at that size. -->
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("../app/static/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("../app/static/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("../app/static/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body { background: #0b0d10; color: #e6e8eb; font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  .frame { position: absolute; inset: 40px; border: 1px solid #1f242c; border-radius: 12px;
+    background: #0e1014; padding: 64px 72px; display: flex; flex-direction: column; }
+  .wordmark { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 600;
+    letter-spacing: -.02em; }
+  .mark { width: 16px; height: 16px; border-radius: 3px; background: #3ee6a8; }
+  h1 { font-size: 54px; line-height: 1.12; font-weight: 600; letter-spacing: -.025em;
+    margin: 56px 0 18px; max-width: 980px; }
+  p { margin: 0; font-size: 24px; color: #8b93a1; }
+  .token { margin-top: auto; border-top: 1px solid #1f242c; padding-top: 28px;
+    font-family: "JetBrains Mono", monospace; font-size: 19px; white-space: nowrap; overflow: hidden; }
+  .token .d { color: #5e6673; }
+  .h { color: #82aaff; } .p { color: #c3a6f5; } .e { color: #3ee6a8; } .q { color: #f0a0c0; }
+  .labels { display: flex; gap: 32px; margin-top: 14px; font-size: 16px; color: #8b93a1;
+    font-family: "JetBrains Mono", monospace; }
+  .labels span::before { content: ""; display: inline-block; width: 10px; height: 10px;
+    border-radius: 2px; margin-right: 10px; background: currentColor; vertical-align: 0; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="wordmark"><span class="mark"></span>bürge</div>
+  <h1>A person vouches for their AI agent, and a website can check that.</h1>
+  <p>Signed seals backed by a pledge. Ed25519 + ML-DSA-65. Open source prototype.</p>
+  <div class="token"><span class="h">eyJhbGciOiJFZERTQSIsIn…</span><span class="d">.</span><span class="p">eyJpc3MiOiJodHRwczov…</span><span class="d">.</span><span class="e">wlpxG-Ja0TvF…</span><span class="d">.</span><span class="q">YFQ_YVJdCdu81nwOWXv3nlrny…</span></div>
+  <div class="labels"><span class="h">header</span><span class="p">payload</span><span class="e">Ed25519</span><span class="q">ML-DSA-65</span></div>
+</div>
+</body>
+</html>

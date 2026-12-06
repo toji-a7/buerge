@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifier – Bürge</title>
+<link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>bürge</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/portal">Portal</a>
+      <a href="/verifier" aria-current="page">Verifier</a>
+      <a href="/docs">API</a>
+      <a href="https://github.com/toji-a7/buerge" data-repo>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Verifier</h1>
+  <p class="lead">Check the seal an AI agent shows you, or look up a seal by its ID. The pledge
+    behind it is play money.</p>
+
+  <div class="card">
+    <label class="field"><span>Seal or seal ID</span>
+      <textarea id="token" class="mono" spellcheck="false" autocomplete="off"
+        placeholder="eyJhbGciOiJFZERTQSIs… or 8b0e2f6c-3a1d-4f57-9c2e-6d4b1a7e5f30"></textarea></label>
+    <div class="buttons">
+      <button id="check" class="btn btn-primary" type="button">Check</button>
+      <button id="example" class="btn" type="button" hidden>Load an example seal</button>
+    </div>
+  </div>
+  <div id="result" aria-live="polite"></div>
+
+  <h2>Report abuse</h2>
+  <p class="note">Reports the seal checked above. You report as <span id="reporterName">a new website account</span>
+    with <span id="balance" class="mono">–</span> play money. A report costs a bond of
+    <span id="bond" class="mono">–</span>. If it is upheld you get the bond back plus the forfeited
+    pledge; if it is rejected, the bond is gone. The human has <span id="window" class="mono">–</span>
+    minutes to object.</p>
+  <div class="card">
+    <div class="form-row">
+      <label class="field grow"><span>What did the agent do? (optional)</span>
+        <input id="reason" class="w-full" maxlength="280" autocomplete="off"></label>
+      <button id="report" class="btn btn-danger" type="button">Report abuse</button>
+    </div>
+    <p id="reportMsg" class="hint" role="status"></p>
+  </div>
+
+  <h2>Reports</h2>
+  <p class="note">Disputed reports need a decision. Real arbitration doesn't exist yet (see the
+    roadmap), so here anyone can press the button. Treat it as a stand-in.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Filed</th><th>Agent</th><th>Reporter</th><th>Status</th><th></th></tr></thead>
+      <tbody id="reports"></tbody>
+    </table>
+  </div>
+
+  <h2>Recent actions of AI agents</h2>
+  <p class="note">Sent to <code>POST /api/v1/agent/action</code>, for example by the agent
+    simulator. Only seal IDs are listed, never whole seals. "Load" checks that seal above.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Agent</th><th>Action</th><th>Result</th><th>Key</th><th></th></tr></thead>
+      <tbody id="actions"></tbody>
+    </table>
+  </div>
+
+  <h2>Audit log</h2>
+  <p class="note">Every entry includes the hash of the one before it, so changing an old entry
+    breaks the chain from there on.</p>
+  <p id="chain" class="chain"></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Time</th><th>Event</th><th>Hash</th></tr></thead>
+      <tbody id="audit"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Bürge is a prototype. Play money, no real identity check.</span>
+    <span><a href="https://github.com/toji-a7/buerge" data-repo>Source on GitHub</a> · Apache-2.0</span>
+  </div>
+</footer>
+
+<script src="/static/common.js"></script>
+<script src="/static/verifier.js"></script>
+</body>
+</html>

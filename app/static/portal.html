@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal – Bürge</title>
+<link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>bürge</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/portal" aria-current="page">Portal</a>
+      <a href="/verifier">Verifier</a>
+      <a href="/docs">API</a>
+      <a href="https://github.com/toji-a7/buerge" data-repo>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Portal</h1>
+  <p class="lead">Vouch for your AI agent: deposit a pledge, then issue the agent a seal. Play money,
+    and nothing is checked about you.</p>
+  <p id="error" class="error" role="alert"></p>
+
+  <div id="start" class="card" hidden>
+    <p>No account on this device yet.</p>
+    <div class="buttons">
+      <button id="create" class="btn btn-primary" type="button">I am real – create account</button>
+    </div>
+    <p class="hint">The account key is kept in this browser only. Clear the browser data and the
+      account is gone.</p>
+  </div>
+
+  <div id="account" hidden>
+    <div class="card summary">
+      <div>
+        <div class="label">Account</div>
+        <div class="value"><span id="accountId" class="mono"></span></div>
+      </div>
+      <div>
+        <div class="label">Status</div>
+        <div class="value" id="status"></div>
+      </div>
+      <div>
+        <div class="label">Pledge <span id="pledgeStatus"></span></div>
+        <div class="value"><span class="big" id="pledge">0.00</span></div>
+      </div>
+    </div>
+
+    <h2>Deposit a pledge</h2>
+    <p class="note">The pledge backs every seal of this account. While a report is running it is
+      frozen: no deposits and no new seals until the report is decided.</p>
+    <div class="card">
+      <div class="form-row">
+        <label class="field"><span>Amount</span>
+          <input id="amount" type="number" min="1" step="1" value="100"></label>
+        <button id="deposit" class="btn" type="button">Deposit</button>
+      </div>
+    </div>
+
+    <h2>Issue a seal for an AI agent</h2>
+    <div class="card">
+      <div class="form-row">
+        <label class="field grow"><span>Agent name</span>
+          <input id="agent" class="w-full" value="My-Agent" maxlength="80" autocomplete="off"></label>
+        <label class="field"><span>Valid for (days)</span>
+          <input id="days" type="number" min="1" max="365" value="30"></label>
+      </div>
+      <div class="form-row">
+        <label class="field grow"><span>Agent public key (optional)</span>
+          <input id="agentKey" class="mono w-full" maxlength="64" autocomplete="off" spellcheck="false"
+            placeholder="Ed25519 public key, base64url"></label>
+      </div>
+      <p class="hint">With a key, the seal is bound to it and only the agent holding the private key
+        can use it. Get one with <code>python agent_simulator.py keygen</code>. Without a key, anyone
+        who has the seal can use it until it expires.</p>
+      <div class="buttons">
+        <button id="issue" class="btn btn-primary" type="button">Issue seal</button>
+      </div>
+      <div id="new" class="issued" hidden>
+        <p class="hint" id="newInfo"></p>
+        <div id="newSeal"></div>
+        <div class="buttons">
+          <a id="verifyLink" class="btn btn-sm" href="/verifier">Check it on the verifier page
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <h2>My seals</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Agent</th><th>Seal ID</th><th>Valid until</th><th>Key</th><th>Status</th><th></th></tr></thead>
+        <tbody id="seals"></tbody>
+      </table>
+    </div>
+
+    <h2>Reports against my seals</h2>
+    <p class="note">A report freezes your pledge. If you don't object before the deadline, the
+      pledge is forfeited and that seal is blocked. If you object, the report goes to arbitration.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Agent</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+        <tbody id="reports"></tbody>
+      </table>
+    </div>
+
+    <div class="buttons">
+      <button id="forget" class="btn btn-ghost btn-sm" type="button">Forget the account on this device</button>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Bürge is a prototype. Play money, no real identity check.</span>
+    <span><a href="https://github.com/toji-a7/buerge" data-repo>Source on GitHub</a> · Apache-2.0</span>
+  </div>
+</footer>
+
+<script src="/static/common.js"></script>
+<script src="/static/portal.js"></script>
+</body>
+</html>

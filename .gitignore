@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local settings and secrets (template: .env.example)
+.env
+
+# git archive packages for a server
+*.tar.gz
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test and lint caches, local seal keys
+.pytest_cache/
+.ruff_cache/
+keys/

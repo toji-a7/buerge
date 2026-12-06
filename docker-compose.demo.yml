@@ -1,0 +1,39 @@
+# Public demo on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+# Needs BUERGE_DOMAIN in .env. See docs/demo-deploy.md.
+
+services:
+  api:
+    # Only Caddy talks to the API. Nothing is published on the host.
+    ports: !reset []
+    environment:
+      DEMO_MODE: "true"
+      PUBLIC_URL: https://${BUERGE_DOMAIN:?missing - set BUERGE_DOMAIN in .env}
+      DEMO_RESET_UTC: ${DEMO_RESET_UTC:-03:00}
+      # Trust X-Forwarded-For from any peer. That is only safe because the API
+      # has no published port: the one peer that can reach it is Caddy, on the
+      # compose network. The rate limits need the real client address.
+      FORWARDED_ALLOW_IPS: "*"
+    # Same as the Dockerfile, minus the access log, so visitor IPs don't end
+    # up in the container logs.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BUERGE_DOMAIN: ${BUERGE_DOMAIN:?missing - set BUERGE_DOMAIN in .env}
+    ports:
+      # 443 only. Certificates come via the TLS-ALPN challenge, so port 80
+      # can stay closed.
+      - "443:443/tcp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  caddy_data:
+  caddy_config:

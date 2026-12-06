@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.18.0
+ruff==0.17.6
+pip-audit==2.10.1
+# Only used to show that classic seals are ordinary JWS tokens.
+pyjwt==2.15.1
