@@ -4,7 +4,10 @@ Per UTC day the app counts:
 
 - views of the pages /, /portal, /verifier and /docs (GET, answered with 200)
 - where visitors came from: only the host of a Referer from another site, and
-  only the first MAX_HOSTS hosts of a day by name; later ones go into "other"
+  only the first MAX_HOSTS hosts of a day by name; later ones go into "other".
+  The public numbers name only the well-known sites in NAMED; everything else
+  shows as "other" there. Otherwise anyone could write any domain onto our
+  page by sending a made-up Referer (referrer spam).
 - requests to those pages from obvious bots, as one number
 - new accounts (humans and reporters), seals and reports
 
@@ -45,6 +48,15 @@ DAYS = 14
 MAX_HOSTS = 50
 FLUSH_SECONDS = 60
 OTHER = "other"
+
+# Sites the public numbers name. Hosts are stored without "www.".
+NAMED = frozenset({
+    "news.ycombinator.com", "t.co", "x.com", "twitter.com", "reddit.com", "old.reddit.com",
+    "github.com", "bing.com", "duckduckgo.com", "linkedin.com", "bsky.app", "mastodon.social",
+    "fosstodon.org", "infosec.exchange", "hachyderm.io",
+})
+# Google's country sites: google.de, google.co.uk, google.com.au and so on.
+GOOGLE = re.compile(r"google\.([a-z]{2,3}|(co|com)\.[a-z]{2})")
 
 # Kinds of rows in daily_count. The name is the page, the host or the event.
 VIEW, FROM, BOT, NEW = "view", "from", "bot", "new"
@@ -104,6 +116,11 @@ def referrer_host(referer: str | None, own_hosts: set[str]) -> str | None:
     if len(host) > 100 or not HOSTNAME.fullmatch(host):
         return OTHER
     return host
+
+
+def shown(host: str) -> str:
+    """How a stored host appears in public: by name if it is well known, else "other"."""
+    return host if host in NAMED or GOOGLE.fullmatch(host) else OTHER
 
 
 def _own_hosts(request: Request) -> set[str]:
@@ -221,7 +238,10 @@ def summary(db: Session, days: int = DAYS) -> dict:
     hosts: Counter = Counter()
     for i in range(days):
         d = last - timedelta(days=i)
-        sources = {name: n for (day, kind, name), n in counts.items() if day == d and kind == FROM}
+        sources: Counter = Counter()
+        for (day, kind, name), n in counts.items():
+            if day == d and kind == FROM:
+                sources[shown(name)] += n
         hosts.update(sources)
         out_days.append({
             "date": d.isoformat(),

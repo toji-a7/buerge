@@ -177,8 +177,10 @@ The counts sit in memory and are added to the table `daily_count` once a minute 
 A rush of visitors doesn't mean a database write per request, and a crash loses at most a minute.
 The daily reset doesn't touch that table.
 
-Anyone can put a host on the list by sending requests with a made-up `Referer`. The page shows hosts
-as plain text, not as links, and names at most 50 a day.
+Anyone can send requests with a made-up `Referer`, and a public list of every host would put their
+domain on the demo's page (referrer spam). So `/stats` and the API name only well-known sites
+(`NAMED` in `app/stats.py`: search engines, social networks, Hacker News, GitHub) and show every
+other host as "other". The full host names stay in the database, at most 50 a day.
 
 ## Load test
 

@@ -110,20 +110,54 @@ def test_only_the_host_is_kept(client):
     assert {n for k, n in stored() if k == "from"} == {"news.ycombinator.com", "reddit.com"}
 
 
+@pytest.mark.parametrize("host, public", [
+    ("t.co", "t.co"),
+    ("old.reddit.com", "old.reddit.com"),
+    ("google.com", "google.com"),
+    ("google.de", "google.de"),
+    ("google.co.uk", "google.co.uk"),
+    ("google.com.au", "google.com.au"),
+    ("google.evil.example", "other"),
+    ("google.com.evil.example", "other"),
+    ("notgoogle.com", "other"),
+    ("news.ycombinator.com.evil.example", "other"),
+    ("buy-cheap-pills.example", "other"),
+])
+def test_only_well_known_sites_are_named(host, public):
+    assert stats.shown(host) == public
+
+
+def test_unknown_sites_are_other_in_public(client):
+    for referer in ["https://t.co/a", "https://www.google.de/", "https://spam-shop.example/x",
+                    "https://google.evil.example/", "https://spam-shop.example/y"]:
+        visit(client, "/", referer=referer)
+    r = client.get(f"{API}/stats")
+    assert r.json()["days"][0]["referrers"] == {"other": 3, "google.de": 1, "t.co": 1}
+    assert r.json()["referrers"] == [{"host": "google.de", "views": 1},
+                                     {"host": "t.co", "views": 1},
+                                     {"host": "other", "views": 3}]
+    assert "spam-shop" not in r.text and "evil" not in r.text
+    # The database keeps the hosts.
+    stats.flush()
+    assert stored()[("from", "spam-shop.example")] == 2
+    assert stored()[("from", "google.evil.example")] == 1
+
+
 def test_hosts_per_day_are_capped(client, monkeypatch):
     monkeypatch.setattr(stats, "MAX_HOSTS", 3)
     for host in ["a.example", "b.example", "c.example", "d.example", "e.example", "a.example"]:
         visit(client, "/", referer=f"https://{host}/")
-    referrers = today(client)["referrers"]
-    assert referrers == {"a.example": 2, "b.example": 1, "c.example": 1, "other": 2}
-    # Still after a restart: the hosts already in the database count against the limit.
     stats.flush()
+    hosts = {n: c for (k, n), c in stored().items() if k == "from"}
+    assert hosts == {"a.example": 2, "b.example": 1, "c.example": 1, "other": 2}
+    # Still after a restart: the hosts already in the database count against the limit.
     stats.clear()
     stats.load()
     visit(client, "/", referer="https://f.example/")
     visit(client, "/", referer="https://b.example/")
-    assert today(client)["referrers"] == {"a.example": 2, "b.example": 2, "c.example": 1,
-                                          "other": 3}
+    stats.flush()
+    hosts = {n: c for (k, n), c in stored().items() if k == "from"}
+    assert hosts == {"a.example": 2, "b.example": 2, "c.example": 1, "other": 3}
 
 
 def test_nothing_about_the_visitor_is_stored(client):
